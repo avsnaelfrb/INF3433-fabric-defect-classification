@@ -75,15 +75,13 @@ Hal-hal berikut berada di luar scope awal:
 
 Citra permukaan kain/tekstil dengan karakteristik tekstur yang dapat diamati.
 
-### Kelas awal
+### Kelas
 
-Gunakan ruang lingkup kelas sesederhana mungkin:
+Kelas diturunkan dari struktur dataset:
 - `normal`: permukaan kain tanpa cacat yang termasuk dalam definisi penelitian.
-- `defective`: permukaan kain dengan indikasi cacat yang termasuk dalam definisi penelitian.
+- Setiap subfolder langsung di bawah `defective/` menjadi kelas cacat tersendiri. Dataset saat ini memiliki empat kelas cacat: `hole_defect`, `missing_yarn_defect`, `needle_mark_defect`, dan `stain_defect` (dari folder `Hole Defect`, `Missing Yarn Defect`, `Needle Mark Defect`, `Stain Defect`).
 
-Jenis cacat yang dimasukkan ke kelas `defective` harus ditentukan berdasarkan dataset dan sampel fisik yang benar-benar tersedia. Jangan mengasumsikan seluruh jenis cacat dapat dikenali oleh sistem.
-
-Jika dataset memiliki beberapa kategori cacat, kategori tersebut dapat dipetakan menjadi dua kelas di atas untuk MVP. Pemetaan label harus didokumentasikan secara eksplisit.
+Nama folder dipetakan ke slug stabil (huruf kecil, spasi menjadi `_`). Nama folder asli disimpan sebagai `sublabel` untuk analisis di `inspect_dataset.py`, `features.csv`, dan `training_results.json`. Jangan menggabungkan kelas menjadi biner atau menambah kelas baru tanpa keputusan pemilik proyek.
 
 ### Pemilihan dataset
 
@@ -191,7 +189,7 @@ Laporkan sekurang-kurangnya:
 - Recall.
 - F1-score.
 
-Untuk data yang tidak seimbang, jangan mengandalkan accuracy saja. Jelaskan kesalahan false positive dan false negative sesuai konteks inspeksi kain.
+Untuk data yang tidak seimbang, jangan mengandalkan accuracy saja. Laporkan metrik macro-averaged dan confusion matrix dengan urutan label yang eksplisit. Jelaskan kesalahan antar-kelas (misalnya kain normal diprediksi sebagai jenis cacat tertentu) sesuai konteks inspeksi kain.
 
 Pisahkan evaluasi dataset dari uji demonstrasi webcam. Hasil demo webcam bukan pengganti evaluasi testing yang terkontrol.
 
@@ -349,7 +347,7 @@ Halaman utama cukup menyediakan:
 - Indikator kamera aktif/tidak aktif.
 - ROI yang terlihat pada preview.
 - Label hasil pengenalan pola.
-- Status normal/defective.
+- Kelas prediksi: normal atau jenis cacat yang terdeteksi.
 - Skor prediksi jika valid.
 - Waktu atau durasi pemrosesan.
 - Riwayat singkat hasil prediksi, jika tidak memperbesar scope.
@@ -367,7 +365,7 @@ Dashboard tidak perlu dibuat seperti sistem enterprise penuh.
 Kerjakan secara bertahap dan jangan melompat ke implementasi UI penuh sebelum pipeline pengenalan pola terbukti berjalan.
 
 ### Tahap 1 — Validasi masalah dan dataset
-- Tetapkan definisi kelas normal dan defective.
+- Tetapkan definisi operasional kelas `normal` dan setiap jenis cacat yang tersedia.
 - Periksa dataset, label, lisensi, dan distribusi kelas.
 - Periksa kesesuaian citra dataset dengan kain fisik untuk demo.
 - Identifikasi risiko domain gap.
@@ -506,7 +504,7 @@ Jika ada kebutuhan yang belum jelas, agent harus mengajukan pertanyaan atau menc
 
 Sebelum implementasi penuh, Orchestrator harus memastikan hal-hal berikut:
 - Dataset final dan lisensinya.
-- Definisi operasional kain normal dan defective.
+- Definisi operasional kain normal dan setiap jenis cacat.
 - Jenis cacat yang benar-benar tersedia pada dataset dan sampel fisik.
 - Apakah satu frame penuh atau patch ROI yang menjadi unit klasifikasi.
 - Ukuran ROI/patch.
