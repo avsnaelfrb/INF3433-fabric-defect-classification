@@ -1,0 +1,10 @@
+# Python (backend)
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/artifacts/
+backend/datasets/
+
+# OS/editor
+.DS_Store
