@@ -1,5 +1,51 @@
-# Vue 3 + TypeScript + Vite
+# Frontend — Monitoring Cacat Kain
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Vue 3 + Vite + TypeScript, dijalankan dengan Deno.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Menjalankan
+
+Prasyarat: Deno terpasang, dan backend FastAPI berjalan di `http://localhost:8000`.
+
+```sh
+cd frontend
+deno install
+deno task dev
+```
+
+Buka `http://localhost:5173` (localhost dianggap secure context oleh browser).
+
+Build produksi:
+
+```sh
+deno task build
+deno task preview
+```
+
+## Konfigurasi backend
+
+Default base URL backend adalah `http://localhost:8000`. Untuk mengganti:
+
+```sh
+VITE_API_BASE_URL=http://192.168.1.10:8000 deno task dev
+```
+
+Atau buat `frontend/.env.local`:
+
+```sh
+VITE_API_BASE_URL=http://192.168.1.10:8000
+```
+
+WebSocket `/api/ws/live` diturunkan otomatis dari base URL (`http` → `ws`, `https` → `wss`). Restart dev server setelah mengubah env.
+
+## Alur aplikasi
+
+- **Mulai Kamera** memanggil `navigator.mediaDevices.getUserMedia()` (ideal 640x480), menampilkan preview (mirror), lalu membuka WebSocket dan memeriksa `GET /api/health`.
+- ROI persegi di tengah berukuran 60% sisi terpendek frame. Crop ROI dikirim sebagai JPEG kualitas 0.8 setiap 250 ms (±4 fps) sebagai frame biner WebSocket.
+- Setiap balasan `prediction` menampilkan label mentah, label smoothed, `processing_ms`, dan waktu pembaruan. Label berupa kelas multi-kelas (`normal`, `hole_defect`, `missing_yarn_defect`, `needle_mark_defect`, `stain_defect`) dan diubah ke teks ramah (`Hole Defect`) di UI. Tidak ada skor confidence karena SVM tidak menghasilkan probabilitas terkalibrasi.
+- Jika model belum tersedia, UI menampilkan peringatan untuk menjalankan training di backend. Jika WebSocket terputus saat kamera aktif, koneksi dicoba ulang setiap 2 detik.
+- **Hentikan Kamera** atau meninggalkan halaman menutup MediaStream tracks, timer frame/retry, dan WebSocket.
+
+## Catatan
+
+- Kamera browser memerlukan secure context: `localhost` atau HTTPS.
+- Kontrak backend: `GET /api/health` dan WebSocket `/api/ws/live` (frame biner masuk, JSON prediksi keluar).
