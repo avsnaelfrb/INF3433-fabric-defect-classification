@@ -1,0 +1,55 @@
+import cv2
+import numpy as np
+import pytest
+
+from pattern_recognition.recognition.feature_extraction import (
+    extract_features,
+    glcm_features,
+    lbp_features,
+)
+from pattern_recognition.recognition.preprocessing import preprocess_bytes
+
+
+def _gray_image() -> np.ndarray:
+    return np.random.default_rng(0).integers(0, 256, (256, 256), dtype=np.uint8)
+
+
+def test_feature_dimensions_and_finite_values():
+    gray = _gray_image()
+
+    glcm = glcm_features(gray)
+    lbp = lbp_features(gray)
+    combined = extract_features(gray)
+
+    assert glcm.shape == (5,)
+    assert lbp.shape == (10,)
+    assert combined.shape == (15,)
+    assert np.isfinite(combined).all()
+    assert np.isclose(lbp.sum(), 1.0)
+    np.testing.assert_allclose(combined, np.concatenate((glcm, lbp)))
+
+
+def test_features_are_deterministic():
+    gray = _gray_image()
+
+    first = extract_features(gray)
+    second = extract_features(gray)
+
+    np.testing.assert_array_equal(first, second)
+
+
+def test_preprocess_decodes_color_image_to_grayscale_and_resizes():
+    image = np.zeros((120, 160, 3), dtype=np.uint8)
+    image[:, :80] = (0, 0, 255)
+    ok, encoded = cv2.imencode(".jpg", image)
+    assert ok
+
+    gray = preprocess_bytes(encoded.tobytes())
+
+    assert gray.shape == (256, 256)
+    assert gray.dtype == np.uint8
+
+
+def test_preprocess_rejects_undecodable_bytes():
+    with pytest.raises(ValueError, match="invalid_frame"):
+        preprocess_bytes(b"not an image")
