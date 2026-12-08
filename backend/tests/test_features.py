@@ -21,11 +21,11 @@ def test_feature_dimensions_and_finite_values():
     lbp = lbp_features(gray)
     combined = extract_features(gray)
 
-    assert glcm.shape == (5,)
-    assert lbp.shape == (10,)
-    assert combined.shape == (15,)
+    assert glcm.shape == (10,)
+    assert lbp.shape == (20,)
+    assert combined.shape == (30,)
     assert np.isfinite(combined).all()
-    assert np.isclose(lbp.sum(), 1.0)
+    np.testing.assert_allclose([lbp[:10].sum(), lbp[10:].sum()], [1.0, 1.0])
     np.testing.assert_allclose(combined, np.concatenate((glcm, lbp)))
 
 
