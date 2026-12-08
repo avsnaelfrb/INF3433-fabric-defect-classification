@@ -1,4 +1,4 @@
-"""Extract the 15 texture features for every dataset image and write a CSV."""
+"""Extract the shared GLCM/LBP texture features for every dataset image and write a CSV."""
 
 import argparse
 import csv
