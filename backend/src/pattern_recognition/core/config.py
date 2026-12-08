@@ -31,7 +31,9 @@ GLCM_PROPERTIES = (
 )
 
 LBP_P = 8
-LBP_R = 1
+# Two radii: R=1 matches fine weave detail, R=2 is closer to the coarser texture
+# the webcam sees when the fabric sits farther from the lens.
+LBP_RADII = [1, 2]
 LBP_METHOD = "uniform"
 LBP_BINS = LBP_P + 2  # uniform LBP with P=8 produces codes 0..9
 
@@ -49,11 +51,11 @@ FEATURE_CONFIG = {
         "symmetric": True,
         "normed": True,
         "properties": list(GLCM_PROPERTIES),
-        "aggregation": "mean",
+        "aggregation": "mean_over_angles",
     },
     "lbp": {
         "P": LBP_P,
-        "R": LBP_R,
+        "R": LBP_RADII,
         "method": LBP_METHOD,
         "bins": LBP_BINS,
         "normalization": "histogram",
