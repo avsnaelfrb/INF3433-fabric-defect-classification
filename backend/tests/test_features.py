@@ -7,7 +7,7 @@ from pattern_recognition.recognition.feature_extraction import (
     glcm_features,
     lbp_features,
 )
-from pattern_recognition.recognition.preprocessing import preprocess_bytes
+from pattern_recognition.recognition.preprocessing import center_crop, preprocess_bytes
 
 
 def _gray_image() -> np.ndarray:
@@ -48,6 +48,16 @@ def test_preprocess_decodes_color_image_to_grayscale_and_resizes():
 
     assert gray.shape == (256, 256)
     assert gray.dtype == np.uint8
+
+
+def test_center_crop_matches_frontend_roi():
+    image = np.zeros((100, 200, 3), dtype=np.uint8)
+    image[20:80, 70:130] = 1  # exactly the expected 60x60 center square
+
+    crop = center_crop(image)
+
+    assert crop.shape == (60, 60, 3)
+    assert (crop == 1).all()
 
 
 def test_preprocess_rejects_undecodable_bytes():
