@@ -21,6 +21,7 @@ from sklearn.svm import SVC
 
 from pattern_recognition.core.config import FEATURE_CONFIG, dataset_samples
 from pattern_recognition.recognition.feature_extraction import extract_features
+from pattern_recognition.recognition.inference import choose_label
 from pattern_recognition.recognition.preprocessing import preprocess_file
 
 VARIANTS = {
@@ -49,6 +50,15 @@ def _limit_per_class(
             items = rng.sample(items, max_per_class)
         limited.extend(items)
     return sorted(limited, key=lambda sample: str(sample[0]))
+
+
+def _pipeline() -> Pipeline:
+    return Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("svm", SVC(C=10, class_weight="balanced")),
+        ]
+    )
 
 
 def _metrics(y_true, y_pred, classes: list[str]) -> dict:
@@ -151,21 +161,45 @@ def train_and_evaluate(
 
     combined_pipeline: Pipeline | None = None
     for name, columns in VARIANTS.items():
-        pipeline = Pipeline(
-            [("scaler", StandardScaler()), ("svm", SVC())]
-        )
+        pipeline = _pipeline()
         pipeline.fit(X_train[:, columns], y_train)
         y_pred = pipeline.predict(X_test[:, columns])
         results["variants"][name] = _metrics(y_test, y_pred, classes)
         if name == "combined":
             combined_pipeline = pipeline
 
+    # Two-stage classifier: a deliberate "normal" gate, then defect type.
+    columns = VARIANTS["combined"]
+    X_train_combined = X_train[:, columns]
+    X_test_combined = X_test[:, columns]
+    defect_labels = [label for label in classes if label != "normal"]
+    binary_pipeline = _pipeline().fit(
+        X_train_combined, np.where(y_train == "normal", "normal", "defect")
+    )
+    is_defect = y_train != "normal"
+    defect_pipeline = (
+        _pipeline().fit(X_train_combined[is_defect], y_train[is_defect])
+        if len(defect_labels) >= 2
+        else None
+    )
+    single_defect = defect_labels[0] if len(defect_labels) == 1 else None
+    two_stage_pred = np.array(
+        [
+            choose_label(binary_pipeline, defect_pipeline, row, single_defect=single_defect)
+            for row in X_test_combined
+        ]
+    )
+    results["two_stage"] = _metrics(y_test, two_stage_pred, classes)
+
     artifact = {
-        "pipeline": combined_pipeline,
+        "pipeline": binary_pipeline,
+        "defect_pipeline": defect_pipeline,
         "feature_config": FEATURE_CONFIG,
-        "classes": [str(label) for label in combined_pipeline.classes_],
+        "classes": [str(label) for label in classes],
+        "defect_classes": [str(label) for label in defect_labels],
         "trained_at": trained_at,
         "metrics": results["variants"]["combined"],
+        "two_stage_metrics": results["two_stage"],
         "dataset": results["dataset"],
     }
 
