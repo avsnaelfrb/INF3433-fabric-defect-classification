@@ -8,6 +8,16 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[3]
 IMAGE_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".bmp"})
 IMAGE_SIZE = (256, 256)
+# The frontend sends a centered square of 0.6 * the shorter side; training crops
+# the same region so both sides see identical framing.
+ROI_RATIO = 0.6
+# CLAHE reduces lighting/contrast mismatch (dataset vs webcam).
+CLAHE_CLIP_LIMIT = 2.0
+CLAHE_TILE_GRID_SIZE = (8, 8)
+# A defect label is only reported when the binary normal/defect SVM score is
+# below -DECISION_MARGIN; weaker calls fall back to "normal". 0.4 keeps normal
+# recall at 0.78 while still catching ~66% of defects (higher = fewer false alarms).
+DECISION_MARGIN = 0.4
 
 GLCM_LEVELS = 256
 GLCM_DISTANCES = [1, 3]
@@ -27,6 +37,11 @@ LBP_BINS = LBP_P + 2  # uniform LBP with P=8 produces codes 0..9
 
 FEATURE_CONFIG = {
     "image_size": list(IMAGE_SIZE),
+    "roi_ratio": ROI_RATIO,
+    "clahe": {
+        "clip_limit": CLAHE_CLIP_LIMIT,
+        "tile_grid_size": list(CLAHE_TILE_GRID_SIZE),
+    },
     "glcm": {
         "levels": GLCM_LEVELS,
         "distances": GLCM_DISTANCES,
