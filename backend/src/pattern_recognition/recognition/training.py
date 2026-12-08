@@ -20,14 +20,18 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 from pattern_recognition.core.config import FEATURE_CONFIG, dataset_samples
-from pattern_recognition.recognition.feature_extraction import extract_features
+from pattern_recognition.recognition.feature_extraction import (
+    GLCM_FEATURE_COUNT,
+    LBP_FEATURE_COUNT,
+    extract_features,
+)
 from pattern_recognition.recognition.inference import choose_label
 from pattern_recognition.recognition.preprocessing import preprocess_file
 
 VARIANTS = {
-    "glcm": slice(0, 5),
-    "lbp": slice(5, 15),
-    "combined": slice(0, 15),
+    "glcm": slice(0, GLCM_FEATURE_COUNT),
+    "lbp": slice(GLCM_FEATURE_COUNT, GLCM_FEATURE_COUNT + LBP_FEATURE_COUNT),
+    "combined": slice(0, GLCM_FEATURE_COUNT + LBP_FEATURE_COUNT),
 }
 DEFAULT_MAX_PER_CLASS = 20
 
