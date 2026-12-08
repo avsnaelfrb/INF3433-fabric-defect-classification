@@ -60,11 +60,11 @@ All scripts accept `--dataset`; `train.py` also accepts `--artifact` and `--resu
 - Preprocess: decode with OpenCV, convert to grayscale, apply CLAHE
   (`clipLimit=2.0`, tile 8×8) to reduce lighting mismatch, resize to **256×256**.
 - GLCM: `graycomatrix` levels=256, distances=[1,3], angles=[0, π/4, π/2, 3π/4],
-  symmetric, normed; mean contrast, dissimilarity, homogeneity, energy, correlation
-  → **5 features**.
-- LBP: `local_binary_pattern`, P=8, R=1, method=`uniform`; normalized 10-bin
-  histogram → **10 features**.
-- Combined vector: **15 features**.
+  symmetric, normed; contrast, dissimilarity, homogeneity, energy, correlation
+  averaged over angles but kept per distance → **5 properties × 2 distances = 10 features**.
+- LBP: `local_binary_pattern`, P=8, R=1 and R=2, method=`uniform`; normalized
+  10-bin histogram per radius → **10 bins × 2 radii = 20 features**.
+- Combined vector: **30 features**.
 
 Training uses `StandardScaler + SVC(C=10, class_weight="balanced")`. `C=10` is
 deliberate: the default `C=1` underfits this dataset (train accuracy below 0.5).

@@ -58,7 +58,7 @@ deno task preview
 - Live flow: `GET /api/health` and WebSocket `/api/ws/live` (binary JPEG/PNG frames in, JSON predictions out). Do not switch to REST-per-frame or base64/JSON frame wrappers.
 - Backend handles temporal smoothing (majority vote over the last 5 raw labels per connection); the frontend displays `label` and `smoothed_label`. CORS is fixed to localhost/127.0.0.1 port 5173.
 - Dataset composition and class balance are still **unresolved** (PROJECT.md §17). Investigate or ask; do not invent them.
-- Implemented defaults that require retraining if changed: 256×256 grayscale with CLAHE (`clip_limit=2.0`, tile 8×8), GLCM distances `[1,3]`/4 angles, LBP P=8/R=1/10 bins (15 features), and a centered 60% ROI. Training center-crops each image to that ROI because the frontend sends the same crop at inference. Feature config (including `roi_ratio` and CLAHE settings) is embedded in the artifact and checked at load time.
+- Implemented defaults that require retraining if changed: 256×256 grayscale with CLAHE (`clip_limit=2.0`, tile 8×8), GLCM distances `[1,3]`/4 angles with per-distance values, LBP P=8/R=[1,2]/10 bins per radius (30 features), and a centered 60% ROI. Training center-crops each image to that ROI because the frontend sends the same crop at inference. Feature config (including `roi_ratio` and CLAHE settings) is embedded in the artifact and checked at load time.
 - The two-stage gate uses `DECISION_MARGIN` (`core/config.py`, currently 0.4): a defect is reported only when the binary SVM margin is below `-DECISION_MARGIN`. Lower = more sensitive, higher = fewer false alarms. Do not expose this as a confidence score.
 - Browser webcam requires a secure context (localhost or HTTPS).
 
