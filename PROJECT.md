@@ -79,7 +79,7 @@ Citra permukaan kain/tekstil dengan karakteristik tekstur yang dapat diamati.
 
 Kelas diturunkan dari struktur dataset:
 - `normal`: permukaan kain tanpa cacat yang termasuk dalam definisi penelitian.
-- Setiap subfolder langsung di bawah `defective/` menjadi kelas cacat tersendiri. Dataset saat ini memiliki empat kelas cacat: `hole_defect`, `missing_yarn_defect`, `needle_mark_defect`, dan `stain_defect` (dari folder `Hole Defect`, `Missing Yarn Defect`, `Needle Mark Defect`, `Stain Defect`).
+- Setiap subfolder langsung di bawah `defective/` menjadi kelas cacat tersendiri. Dataset saat ini memiliki dua kelas cacat: `hole_defect` dan `stain_defect` (dari folder `Hole Defect` dan `Stain Defect`). Folder `missing_yarn_defect` dan `needle_mark_defect` sengaja dipindah ke `backend/datasets/_disabled/` karena kain demonstrasinya tidak tersedia; mengaktifkannya kembali cukup dengan memindahkan foldernya ke `defective/` lalu melatih ulang.
 
 Nama folder dipetakan ke slug stabil (huruf kecil, spasi menjadi `_`). Nama folder asli disimpan sebagai `sublabel` untuk analisis di `inspect_dataset.py`, `features.csv`, dan `training_results.json`. Jangan menggabungkan kelas menjadi biner atau menambah kelas baru tanpa keputusan pemilik proyek.
 

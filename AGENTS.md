@@ -22,7 +22,7 @@ cd backend
 uv sync
 uv add <package>                                  # runtime dependency
 uv run uvicorn pattern_recognition.main:app --reload --port 8000
-uv run pytest                                     # 12 tests, no external services
+uv run pytest                                     # 14 tests, no external services
 uv run python scripts/inspect_dataset.py
 uv run python scripts/extract_features.py         # -> artifacts/features.csv
 uv run python scripts/train.py                    # 20 images/class by default; 0 = all
@@ -30,7 +30,7 @@ uv run python scripts/train.py                    # 20 images/class by default; 
 
 - `.python-version` and `requires-python` pin Python **3.14**; let `uv` provision it. `uv.lock` is committed.
 - Dataset layout: recursive scan of `backend/datasets/{normal,defective}/**/*.jpg|png`; at least 4 images per class for the stratified split.
-- Classes are discovered from the dataset: `normal` plus every immediate subfolder of `defective/`, slugified (`Hole Defect` → `hole_defect`). Currently five classes. The raw folder path is kept as an analysis-only `sublabel` in inspect output, `features.csv`, and `training_results.json`.
+- Classes are discovered from the dataset: `normal` plus every immediate subfolder of `defective/`, slugified (`Hole Defect` → `hole_defect`). Currently three classes: `normal`, `hole_defect`, `stain_defect`. The raw folder path is kept as an analysis-only `sublabel` in inspect output, `features.csv`, and `training_results.json`. Unused defect folders are kept in `backend/datasets/_disabled/` (outside every scanned path), not deleted.
 - Class balance is still unresolved; report macro metrics and the confusion matrix, not accuracy alone.
 - `train.py` defaults to 20 images per class (deterministic sample, seed 42); `--max-per-class 0` uses all images.
 - Path overrides: `PATTERN_RECOGNITION_DATASET_DIR`, `PATTERN_RECOGNITION_ARTIFACT_PATH`, `PATTERN_RECOGNITION_RESULTS_PATH`, `PATTERN_RECOGNITION_FEATURES_PATH`.
@@ -52,13 +52,14 @@ deno task preview
 
 ## Non-negotiable constraints
 
-- Multi-class SVM from scikit-learn is the classifier: `normal` + one class per defect subfolder (currently five classes). No CNN/YOLO/deep learning, extra classifiers, databases, auth, cloud deploy, multi-camera, or tracking unless the user explicitly approves.
-- Inference must reuse the exact training preprocessing/feature extraction config; save scaler + classifier as one joblib pipeline (e.g. `backend/artifacts/pattern_recognition_pipeline.joblib`), never the classifier alone.
+- SVM from scikit-learn is the classifier, used in two stages: a binary `normal`/`defect` gate, then a defect-type multiclass SVM (`normal` + one class per defect subfolder; currently three labels). No CNN/YOLO/deep learning, extra classifiers, databases, auth, cloud deploy, multi-camera, or tracking unless the user explicitly approves.
+- Inference must reuse the exact training preprocessing/feature extraction config; save scaler + classifier as one joblib pipeline (e.g. `backend/artifacts/pattern_recognition_pipeline.joblib`), never the classifier alone. The artifact holds both the binary gate and the defect-type pipeline.
 - SVM decision scores are **not** calibrated probabilities. Do not report or label them as confidence.
 - Live flow: `GET /api/health` and WebSocket `/api/ws/live` (binary JPEG/PNG frames in, JSON predictions out). Do not switch to REST-per-frame or base64/JSON frame wrappers.
 - Backend handles temporal smoothing (majority vote over the last 5 raw labels per connection); the frontend displays `label` and `smoothed_label`. CORS is fixed to localhost/127.0.0.1 port 5173.
 - Dataset composition and class balance are still **unresolved** (PROJECT.md §17). Investigate or ask; do not invent them.
-- Implemented defaults that require retraining if changed: 256×256 grayscale, GLCM distances `[1,3]`/4 angles, LBP P=8/R=1/10 bins (15 features), and a centered 60% ROI. Feature config is embedded in the artifact and checked at load time.
+- Implemented defaults that require retraining if changed: 256×256 grayscale with CLAHE (`clip_limit=2.0`, tile 8×8), GLCM distances `[1,3]`/4 angles, LBP P=8/R=1/10 bins (15 features), and a centered 60% ROI. Training center-crops each image to that ROI because the frontend sends the same crop at inference. Feature config (including `roi_ratio` and CLAHE settings) is embedded in the artifact and checked at load time.
+- The two-stage gate uses `DECISION_MARGIN` (`core/config.py`, currently 0.4): a defect is reported only when the binary SVM margin is below `-DECISION_MARGIN`. Lower = more sensitive, higher = fewer false alarms. Do not expose this as a confidence score.
 - Browser webcam requires a secure context (localhost or HTTPS).
 
 ## Code layout

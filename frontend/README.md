@@ -41,11 +41,11 @@ WebSocket `/api/ws/live` diturunkan otomatis dari base URL (`http` → `ws`, `ht
 
 - **Mulai Kamera** memanggil `navigator.mediaDevices.getUserMedia()` (ideal 640x480), menampilkan preview (mirror), lalu membuka WebSocket dan memeriksa `GET /api/health`.
 - ROI persegi di tengah berukuran 60% sisi terpendek frame. Crop ROI dikirim sebagai JPEG kualitas 0.8 setiap 250 ms (±4 fps) sebagai frame biner WebSocket.
-- Setiap balasan `prediction` menampilkan label mentah, label smoothed, `processing_ms`, dan waktu pembaruan. Label berupa kelas multi-kelas (`normal`, `hole_defect`, `missing_yarn_defect`, `needle_mark_defect`, `stain_defect`) dan diubah ke teks ramah (`Hole Defect`) di UI. Tidak ada skor confidence karena SVM tidak menghasilkan probabilitas terkalibrasi.
+- Setiap balasan `prediction` menampilkan label mentah, label smoothed, `processing_ms`, dan waktu pembaruan. Label berupa kelas multi-kelas (`normal`, `hole_defect`, `stain_defect`) dan diubah ke teks ramah (`Hole Defect`) di UI. Backend memakai gate `normal` vs cacat, jadi kain normal cenderung tetap berlabel `normal`. Tidak ada skor confidence karena SVM tidak menghasilkan probabilitas terkalibrasi.
 - Jika model belum tersedia, UI menampilkan peringatan untuk menjalankan training di backend. Jika WebSocket terputus saat kamera aktif, koneksi dicoba ulang setiap 2 detik.
 - **Hentikan Kamera** atau meninggalkan halaman menutup MediaStream tracks, timer frame/retry, dan WebSocket.
 
 ## Catatan
 
 - Kamera browser memerlukan secure context: `localhost` atau HTTPS.
-- Kontrak backend: `GET /api/health` dan WebSocket `/api/ws/live` (frame biner masuk, JSON prediksi keluar).
+- Agar akurasi lebih stabil, isi kotak ROI dengan kain pada perbesaran yang kira-kira sama dengan dataset (serat kain terlihat jelas) dan hindari bayangan atau kilau berlebih.

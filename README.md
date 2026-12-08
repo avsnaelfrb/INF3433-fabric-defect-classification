@@ -1,6 +1,6 @@
 # Deteksi Cacat Permukaan Kain
 
-Prototipe pengenalan pola cacat permukaan kain berbasis fitur tekstur **GLCM + LBP** dan classifier **SVM multi-kelas**. Aplikasi web menampilkan kamera langsung dengan ROI tetap dan mengirim frame ke backend untuk inference. Dataset saat ini memakai lima kelas: `normal` dan empat jenis cacat.
+Prototipe pengenalan pola cacat permukaan kain berbasis fitur tekstur **GLCM + LBP** dan classifier **SVM dua tahap**. Aplikasi web menampilkan kamera langsung dengan ROI tetap dan mengirim frame ke backend untuk inference. Tahap pertama memilah `normal` vs cacat (dengan ambang margin agar kain normal tidak mudah dilabeli cacat), tahap kedua mengenali jenis cacat. Dataset saat ini memakai lima label: `normal` dan empat jenis cacat.
 
 Spesifikasi lengkap dan batas penelitian ada di [`PROJECT.md`](./PROJECT.md). Panduan teknis: [`backend/README.md`](./backend/README.md), [`frontend/README.md`](./frontend/README.md).
 
@@ -28,16 +28,15 @@ backend/datasets/
 ├── normal/
 └── defective/
     ├── Hole Defect/
-    ├── Missing Yarn Defect/
-    ├── Needle Mark Defect/
     └── Stain Defect/
 ```
 
 Scanner membaca folder secara rekursif. `normal/` menjadi kelas `normal`, dan setiap
 subfolder langsung di bawah `defective/` menjadi kelas tersendiri (slug: `hole_defect`,
-`missing_yarn_defect`, `needle_mark_defect`, `stain_defect`). Nama folder asli tetap
+`stain_defect`). Kelas yang tidak dipakai cukup dipindah ke `backend/datasets/_disabled/`
+(di luar jalur scan) agar bisa dikembalikan nanti. Nama folder asli tetap
 disimpan sebagai `sublabel` untuk analisis di inspect, `features.csv`, dan
-`training_results.json`. Model memprediksi lima kelas tersebut.
+`training_results.json`. Model memakai dua tahap: gate `normal` vs cacat, lalu jenis cacat.
 
 Lalu periksa dataset, latih model, dan jalankan API:
 
