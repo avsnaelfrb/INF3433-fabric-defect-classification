@@ -22,7 +22,7 @@ class _StubPipeline:
 
 
 def test_two_stage_rejects_weak_defect_scores():
-    features = np.zeros(15)
+    features = np.zeros(30)
     defect = _StubPipeline(["hole_defect", "stain_defect"], label="stain_defect")
 
     weak = _StubPipeline(["defect", "normal"], score=-0.2)
