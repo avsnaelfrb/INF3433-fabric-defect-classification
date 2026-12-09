@@ -1,6 +1,7 @@
 # Deteksi Cacat Permukaan Kain
 
-Prototipe pengenalan pola cacat permukaan kain berbasis fitur tekstur **GLCM + LBP** dan classifier **SVM dua tahap**. Aplikasi web menampilkan kamera langsung dengan ROI tetap dan mengirim frame ke backend untuk inference. Tahap pertama memilah `normal` vs cacat (dengan ambang margin agar kain normal tidak mudah dilabeli cacat), tahap kedua mengenali jenis cacat. Dataset saat ini memakai lima label: `normal` dan empat jenis cacat.
+Prototipe pengenalan pola cacat permukaan kain berbasis fitur tekstur **GLCM + LBP** dan classifier **SVM dua tahap**. Aplikasi web menampilkan kamera langsung dengan ROI tetap dan mengirim frame ke backend untuk inference. Tahap pertama memilah `normal` vs cacat (dengan ambang margin agar kain normal tidak mudah dilabeli cacat), tahap kedua mengenali jenis cacat. Dataset saat ini memakai tiga label: `normal`,
+`hole_defect`, dan `stain_defect`.
 
 Spesifikasi lengkap dan batas penelitian ada di [`PROJECT.md`](./PROJECT.md). Panduan teknis: [`backend/README.md`](./backend/README.md), [`frontend/README.md`](./frontend/README.md).
 
