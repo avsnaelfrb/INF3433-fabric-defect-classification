@@ -91,18 +91,10 @@ function updateOverlay() {
   if (!video) return
   const width = video.clientWidth
   const height = video.clientHeight
-  // The video uses object-fit: contain, so the frame may be letterboxed inside
-  // the stage; measure the rendered frame, not the element.
-  const scale =
-    video.videoWidth && video.videoHeight
-      ? Math.min(width / video.videoWidth, height / video.videoHeight)
-      : Math.min(width, height)
-  const frameWidth = video.videoWidth ? video.videoWidth * scale : width
-  const frameHeight = video.videoHeight ? video.videoHeight * scale : height
-  const size = Math.round(ROI_RATIO * Math.min(frameWidth, frameHeight))
+  const size = Math.round(ROI_RATIO * Math.min(width, height))
   overlay.size = size
-  overlay.left = Math.round((width - frameWidth) / 2 + (frameWidth - size) / 2)
-  overlay.top = Math.round((height - frameHeight) / 2 + (frameHeight - size) / 2)
+  overlay.left = Math.round((width - size) / 2)
+  overlay.top = Math.round((height - size) / 2)
 }
 
 function describeCameraError(err: unknown) {
@@ -434,7 +426,7 @@ onBeforeUnmount(() => {
     <p v-if="warning" class="alert warn" role="status">{{ warning }}</p>
     <p v-if="backendError" class="alert error" role="alert">{{ backendError }}</p>
 
-    <div class="stage">
+    <div class="stage" :class="{ active: running }">
       <video
         ref="videoEl"
         class="video"
