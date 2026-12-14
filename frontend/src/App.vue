@@ -385,103 +385,78 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="page">
-    <header class="header">
-      <div>
-        <h1>Monitoring Cacat Kain</h1>
-        <p class="subtitle">Deteksi pola permukaan kain secara langsung dari kamera.</p>
-      </div>
+    <div class="bar">
       <div class="actions">
         <button class="primary" :disabled="running || starting" @click="start">
           {{ starting ? 'Menyalakan…' : 'Mulai Kamera' }}
         </button>
         <button :disabled="!running" @click="stop">Hentikan Kamera</button>
       </div>
-    </header>
 
-    <div class="status-row" aria-label="Status sistem">
-      <span class="chip" :class="running ? 'ok' : 'idle'">
-        Kamera: {{ running ? 'Aktif' : 'Tidak aktif' }}
-      </span>
-      <span
-        class="chip"
-        :class="{
-          ok: connection === 'connected',
-          warn: connection === 'connecting',
-          error: connection === 'disconnected',
-          idle: connection === 'idle',
-        }"
-      >
-        WebSocket: {{ connectionText }}
-      </span>
-      <span
-        class="chip"
-        :class="{
-          ok: modelLoaded === true,
-          error: modelLoaded === false,
-          warn: healthPending,
-          idle: modelLoaded === null && !healthPending,
-        }"
-      >
-        Model: {{ modelText }}
-      </span>
+      <div class="status-row" aria-label="Status sistem">
+        <span class="chip" :class="running ? 'ok' : 'idle'">
+          Kamera: {{ running ? 'Aktif' : 'Tidak aktif' }}
+        </span>
+        <span
+          class="chip"
+          :class="{
+            ok: connection === 'connected',
+            warn: connection === 'connecting',
+            error: connection === 'disconnected',
+            idle: connection === 'idle',
+          }"
+        >
+          WebSocket: {{ connectionText }}
+        </span>
+        <span
+          class="chip"
+          :class="{
+            ok: modelLoaded === true,
+            error: modelLoaded === false,
+            warn: healthPending,
+            idle: modelLoaded === null && !healthPending,
+          }"
+        >
+          Model: {{ modelText }}
+        </span>
+      </div>
     </div>
 
     <p v-if="cameraError" class="alert error" role="alert">{{ cameraError }}</p>
     <p v-if="warning" class="alert warn" role="status">{{ warning }}</p>
     <p v-if="backendError" class="alert error" role="alert">{{ backendError }}</p>
 
-    <div class="content">
-      <div class="stage" :class="{ active: running }">
-        <video
-          ref="videoEl"
-          class="video"
-          autoplay
-          playsinline
-          muted
-          aria-label="Pratinjau kamera"
-          @loadedmetadata="updateOverlay"
-        />
-        <div
-          v-if="running && overlay.size"
-          class="roi"
-          :style="{
-            left: `${overlay.left}px`,
-            top: `${overlay.top}px`,
-            width: `${overlay.size}px`,
-            height: `${overlay.size}px`,
-          }"
-        />
-        <p v-if="!running" class="placeholder">
-          {{ starting ? 'Menyalakan kamera…' : 'Kamera belum aktif. Tekan "Mulai Kamera".' }}
-        </p>
+    <div class="stage" :class="{ active: running }">
+      <video
+        ref="videoEl"
+        class="video"
+        autoplay
+        playsinline
+        muted
+        aria-label="Pratinjau kamera"
+        @loadedmetadata="updateOverlay"
+      />
+      <div
+        v-if="running && overlay.size"
+        class="roi"
+        :style="{
+          left: `${overlay.left}px`,
+          top: `${overlay.top}px`,
+          width: `${overlay.size}px`,
+          height: `${overlay.size}px`,
+        }"
+      />
+      <p v-if="!running" class="placeholder">
+        {{ starting ? 'Menyalakan kamera…' : 'Kamera belum aktif' }}
+      </p>
+      <div v-if="running" class="hud" :class="resultClass">
+        <strong>{{ labelText(result.smoothedLabel) }}</strong>
+        <span>
+          {{ labelText(result.label) }} ·
+          {{ result.processingMs === null ? '—' : `${result.processingMs.toFixed(1)} ms` }} ·
+          {{ updatedAt }}
+        </span>
       </div>
-
-      <aside class="panel">
-        <div class="detection" :class="resultClass">
-          <span class="caption">Hasil prediksi (smoothed)</span>
-          <strong>{{ labelText(result.smoothedLabel) }}</strong>
-        </div>
-
-        <dl class="stats">
-          <div>
-            <dt>Label mentah</dt>
-            <dd>{{ labelText(result.label) }}</dd>
-          </div>
-          <div>
-            <dt>Waktu proses</dt>
-            <dd>{{ result.processingMs === null ? '—' : `${result.processingMs.toFixed(1)} ms` }}</dd>
-          </div>
-          <div>
-            <dt>Pembaruan terakhir</dt>
-            <dd>{{ updatedAt }}</dd>
-          </div>
-        </dl>
-
-        <p class="hint">
-          Kotak ROI di tengah dikirim ke model. Label bukan probabilitas; SVM tidak menghasilkan skor
-          keyakinan yang terkalibrasi.
-        </p>
-      </aside>
     </div>
   </main>
 </template>

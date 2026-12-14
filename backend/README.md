@@ -105,7 +105,8 @@ uv run uvicorn pattern_recognition.main:app --reload --port 8000
 Without a trained artifact the API still starts: `GET /api/health` reports
 `model_loaded: false`, and live frames receive a non-fatal `model_not_loaded`
 response. Train first, then restart the server (the artifact is cached in memory).
-CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`.
+CORS menerima origin `http://localhost` atau `http://127.0.0.1` pada port berapa pun
+(Vite memakai :5174 bila :5173 sedang dipakai).
 
 ### API contract
 

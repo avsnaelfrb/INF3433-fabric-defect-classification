@@ -30,6 +30,22 @@ def test_health_reports_no_model(monkeypatch, tmp_path):
     assert isinstance(payload["detail"], str)
 
 
+def test_cors_allows_any_local_dev_port():
+    response = TestClient(app).get(
+        "/api/health", headers={"Origin": "http://localhost:5174"}
+    )
+
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5174"
+
+
+def test_cors_rejects_remote_origin():
+    response = TestClient(app).get(
+        "/api/health", headers={"Origin": "http://example.com"}
+    )
+
+    assert "access-control-allow-origin" not in response.headers
+
+
 def test_websocket_no_model_prediction(monkeypatch, tmp_path):
     monkeypatch.setenv(
         "PATTERN_RECOGNITION_ARTIFACT_PATH", str(tmp_path / "missing.joblib")
